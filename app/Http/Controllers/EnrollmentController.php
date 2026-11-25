@@ -2,54 +2,98 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Course;
 use App\Models\Enrollment;
-use App\Models\Participant;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class EnrollmentController extends Controller
 {
+    /**
+     * Tampilkan daftar enrollment
+     */
     public function index()
     {
-        $enrollments = Enrollment::with(['participant', 'course'])
-            ->latest()
-            ->get();
-
-        return view('enrollment.index', compact('enrollments'));
+        $user = auth()->user();
+        $enrollments = Enrollment::with(['course', 'user'])->latest()->get();
+        
+        return view('enrollment.index', compact('enrollments', 'user'));
     }
 
+    /**
+     * Tampilkan form tambah enrollment
+     */
     public function create()
     {
-        $courses = Course::all();
-        return view('enrollment.create', compact('courses'));
+        $user = auth()->user();
+        return view('enrollment.create', compact('user'));
     }
 
+    /**
+     * Simpan enrollment baru
+     */
     public function store(Request $request)
     {
         $request->validate([
-            'participant_name' => 'required|string|max:255',
-            'participant_email' => 'required|email|max:255',
-            'participant_phone' => 'nullable|string|max:20',
             'course_id' => 'required|exists:courses,id',
-            'status' => ['required', Rule::in(['pending', 'active', 'completed', 'registered', 'cancelled'])],
+            'user_id' => 'required|exists:users,id',
         ]);
 
-        $participant = Participant::firstOrCreate(
-            ['email' => $request->participant_email],
-            [
-                'name' => $request->participant_name,
-                'phone' => $request->participant_phone,
-            ]
-        );
+        Enrollment::create($request->all());
 
-        Enrollment::create([
-            'course_id' => $request->course_id,
-            'participant_id' => $participant->id,
-            'status' => $request->status,
+        return redirect('/enrollments')->with('success', 'Enrollment berhasil ditambahkan!');
+    }
+
+    /**
+     * Tampilkan detail enrollment
+     */
+    public function show(Enrollment $enrollment)
+    {
+        $user = auth()->user();
+        $enrollment->load(['course', 'user']);
+        
+        return view('enrollment.show', compact('enrollment', 'user'));
+    }
+
+    /**
+     * Tampilkan form edit enrollment
+     */
+    public function edit(Enrollment $enrollment)
+    {
+        $user = auth()->user();
+        return view('enrollment.edit', compact('enrollment', 'user'));
+    }
+
+    /**
+     * Update enrollment
+     */
+    public function update(Request $request, Enrollment $enrollment)
+    {
+        $request->validate([
+            'course_id' => 'required|exists:courses,id',
+            'user_id' => 'required|exists:users,id',
         ]);
 
-        return redirect()->route('enrollment.index')
-            ->with('success', 'Enrollment berhasil disimpan.');
+        $enrollment->update($request->all());
+
+        return redirect('/enrollments')->with('success', 'Enrollment berhasil diperbarui!');
+    }
+
+    /**
+     * Hapus enrollment
+     */
+    public function destroy(Enrollment $enrollment)
+    {
+        $enrollment->delete();
+        return redirect('/enrollments')->with('success', 'Enrollment berhasil dihapus!');
+    }
+
+    /**
+     * Preview enrollment
+     */
+    public function preview(Enrollment $enrollment)
+    {
+        $user = auth()->user();
+        $enrollment->load(['course', 'user']);
+        
+        return view('enrollment.preview', compact('enrollment', 'user'));
     }
 }

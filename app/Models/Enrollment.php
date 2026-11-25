@@ -2,24 +2,37 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Enrollment extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
-        'participant_id',
+        'user_id',
         'course_id',
         'status',
+        'enrolled_at',
     ];
 
-    public function participant(): BelongsTo
+    protected $casts = [
+        'enrolled_at' => 'datetime',
+    ];
+
+    /**
+     * Relasi ke User (Mahasiswa)
+     */
+    public function user()
     {
-        return $this->belongsTo(Participant::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function course(): BelongsTo
+    /**
+     * Relasi ke Course
+     */
+    public function course()
     {
-        return $this->belongsTo(Course::class);
+        return $this->belongsTo(Course::class, 'course_id');
     }
 }
