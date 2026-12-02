@@ -2,98 +2,67 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Participant;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class EnrollmentController extends Controller
 {
     /**
-     * Tampilkan daftar enrollment
+     * Display a listing of the enrollments.
      */
-    public function index()
+    public function index(): View
     {
-        $user = auth()->user();
-        $enrollments = Enrollment::with(['course', 'user'])->latest()->get();
-        
-        return view('enrollment.index', compact('enrollments', 'user'));
+        $enrollments = Enrollment::with(['participant', 'course'])
+            ->latest()
+            ->get();
+
+        return view('enrollments.index', compact('enrollments'));
     }
 
     /**
-     * Tampilkan form tambah enrollment
+     * Show the form for creating a new enrollment.
      */
-    public function create()
+    public function create(): View
     {
-        $user = auth()->user();
-        return view('enrollment.create', compact('user'));
+        $participants = Participant::orderBy('name')->get();
+        $courses = Course::where('status', 'open')->orderBy('name')->get();
+
+        return view('enrollments.create', compact('participants', 'courses'));
     }
 
     /**
-     * Simpan enrollment baru
+     * Store a newly created enrollment in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'course_id' => 'required|exists:courses,id',
-            'user_id' => 'required|exists:users,id',
+        $validated = $request->validate([
+            'participant_id' => ['required', 'exists:participants,id'],
+            'course_id' => [
+                'required',
+                'exists:courses,id',
+                Rule::unique('enrollments')->where(function ($query) use ($request) {
+                    return $query->where('participant_id', $request->participant_id);
+                }),
+            ],
+        ], [
+            'participant_id.required' => 'Peserta wajib dipilih.',
+            'participant_id.exists' => 'Peserta yang dipilih tidak valid.',
+            'course_id.required' => 'Kursus wajib dipilih.',
+            'course_id.exists' => 'Kursus yang dipilih tidak valid.',
+            'course_id.unique' => 'Participant ini sudah terdaftar pada course tersebut.',
         ]);
 
-        Enrollment::create($request->all());
+        $validated['status'] = 'registered';
 
-        return redirect('/enrollments')->with('success', 'Enrollment berhasil ditambahkan!');
-    }
+        Enrollment::create($validated);
 
-    /**
-     * Tampilkan detail enrollment
-     */
-    public function show(Enrollment $enrollment)
-    {
-        $user = auth()->user();
-        $enrollment->load(['course', 'user']);
-        
-        return view('enrollment.show', compact('enrollment', 'user'));
-    }
-
-    /**
-     * Tampilkan form edit enrollment
-     */
-    public function edit(Enrollment $enrollment)
-    {
-        $user = auth()->user();
-        return view('enrollment.edit', compact('enrollment', 'user'));
-    }
-
-    /**
-     * Update enrollment
-     */
-    public function update(Request $request, Enrollment $enrollment)
-    {
-        $request->validate([
-            'course_id' => 'required|exists:courses,id',
-            'user_id' => 'required|exists:users,id',
-        ]);
-
-        $enrollment->update($request->all());
-
-        return redirect('/enrollments')->with('success', 'Enrollment berhasil diperbarui!');
-    }
-
-    /**
-     * Hapus enrollment
-     */
-    public function destroy(Enrollment $enrollment)
-    {
-        $enrollment->delete();
-        return redirect('/enrollments')->with('success', 'Enrollment berhasil dihapus!');
-    }
-
-    /**
-     * Preview enrollment
-     */
-    public function preview(Enrollment $enrollment)
-    {
-        $user = auth()->user();
-        $enrollment->load(['course', 'user']);
-        
-        return view('enrollment.preview', compact('enrollment', 'user'));
+        return redirect()
+            ->route('enrollments.index')
+            ->with('success', 'Enrollment berhasil ditambahkan.');
     }
 }

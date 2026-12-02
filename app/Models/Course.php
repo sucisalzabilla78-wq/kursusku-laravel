@@ -2,36 +2,30 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'code',
-        'title',
+        'name',
         'description',
-        'instructor',
-        'price',
-        'quota',
-        'start_date',
+        'biaya',
+        'kuota',
+        'mulai',
         'status',
-        'duration_hours',
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
-        'start_date' => 'date',
+        'biaya' => 'decimal:2',
+        'mulai' => 'date',
     ];
-
-    public function enrollments(): HasMany
-    {
-        return $this->hasMany(Enrollment::class);
-    }
 
     public function participants()
     {
-        return $this->belongsToMany(Participant::class, 'enrollments')
-            ->withPivot('status')->withTimestamps();
+        return $this->hasMany(Participant::class);
     }
 }

@@ -1,35 +1,34 @@
-@extends('layouts.app')
-
-@section('title', 'Tambah Enrollment')
-
-@section('content')
-    <h2>Tambah Enrollment (Admin)</h2>
-
-    <div class="card">
-        <form action="{{ route('enrollments.store') }}" method="POST">
-            @csrf
-
-            <div class="form-group">
-                <label for="participant_id">Participant</label>
-                <select name="participant_id" id="participant_id" required>
-                    <option value="">-- Pilih Participant --</option>
-                    @foreach($participants as $participant)
-                        <option value="{{ $participant->id }}">{{ $participant->nama }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="course_id">Course</label>
-                <select name="course_id" id="course_id" required>
-                    <option value="">-- Pilih Course --</option>
-                    @foreach($courses as $course)
-                        <option value="{{ $course->id }}">{{ $course->nama }} ({{ $course->kode }})</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <button type="submit" class="btn-submit">Simpan Enrollment</button>
-        </form>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Course</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand">👑 Admin Panel</a>
     </div>
-@endsection
+</nav>
+<div class="container mt-4">
+    <h2>Tambah Course Baru</h2>
+    <div class="card"><div class="card-body">
+        <form method="POST" action="{{ route('admin.courses.store') }}">
+            @csrf
+            <div class="mb-3">
+                <label class="form-label">Nama Course</label>
+                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" required>
+                @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Deskripsi</label>
+                <textarea name="description" class="form-control">{{ old('description') }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a href="{{ route('admin.courses.index') }}" class="btn btn-secondary">Batal</a>
+        </form>
+    </div></div>
+</div>
+</body>
+</html>

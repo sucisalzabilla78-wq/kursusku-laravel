@@ -1,85 +1,34 @@
-@extends('layouts.app')
-
-@section('title', 'Edit Kursus - ' . $course->title)
-
-@section('content')
-<div style="margin-bottom: 20px;">
-    <h1 style="font-size: 24px; color: #263238;">Edit Kursus</h1>
-    <p style="color: #78909c; font-size: 14px;">{{ $course->code }} - {{ $course->title }}</p>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Course</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand">👑 Admin Panel</a>
+    </div>
+</nav>
+<div class="container mt-4">
+    <h2>Edit Course</h2>
+    <div class="card"><div class="card-body">
+        <form method="POST" action="{{ route('admin.courses.update', $course->id) }}">
+            @csrf @method('PUT')
+            <div class="mb-3">
+                <label class="form-label">Nama Course</label>
+                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $course->name) }}" required>
+                @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Deskripsi</label>
+                <textarea name="description" class="form-control">{{ old('description', $course->description) }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Update</button>
+            <a href="{{ route('admin.courses.index') }}" class="btn btn-secondary">Batal</a>
+        </form>
+    </div></div>
 </div>
-
-<div class="table-card" style="padding: 25px;">
-    <form action="{{ route('courses.update', $course->id) }}" method="POST">
-        @csrf
-        @method('PUT')
-
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Kode</label>
-            <input type="text" name="code" value="{{ $course->code }}" class="form-control" required>
-            @error('code') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
-        </div>
-
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Nama</label>
-            <input type="text" name="title" value="{{ $course->title }}" class="form-control" required>
-            @error('title') <span style="color: red; font-size: 12px;">{{ $message }}</span> @enderror
-        </div>
-
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Deskripsi</label>
-            <textarea name="description" class="form-control" rows="3">{{ $course->description }}</textarea>
-        </div>
-
-        <div style="margin-bottom: 15px;">
-            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Instruktur</label>
-            <input type="text" name="instructor" value="{{ $course->instructor }}" class="form-control" required>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Biaya (Rp)</label>
-                <input type="number" name="price" value="{{ $course->price }}" class="form-control" required>
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Kuota</label>
-                <input type="number" name="quota" value="{{ $course->quota }}" class="form-control" required>
-            </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Tanggal Mulai</label>
-                <input type="date" name="start_date" value="{{ $course->start_date?->format('Y-m-d') }}" class="form-control">
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Status</label>
-                <select name="status" class="form-control" required>
-                    <option value="Open" {{ $course->status == 'Open' ? 'selected' : '' }}>Open</option>
-                    <option value="Closed" {{ $course->status == 'Closed' ? 'selected' : '' }}>Closed</option>
-                    <option value="Full" {{ $course->status == 'Full' ? 'selected' : '' }}>Full</option>
-                </select>
-            </div>
-        </div>
-
-        <div style="margin-top: 20px;">
-            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-            <a href="{{ route('courses.show', $course->id) }}" class="btn" style="background: #fff; color: #00897b; border: 1px solid #00897b; margin-left: 10px;">Batal</a>
-        </div>
-    </form>
-</div>
-
-<style>
-    .form-control {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid #cfd8dc;
-        border-radius: 6px;
-        font-size: 14px;
-        box-sizing: border-box;
-    }
-    .form-control:focus {
-        outline: none;
-        border-color: #00897b;
-    }
-</style>
-@endsection
+</body>
+</html>

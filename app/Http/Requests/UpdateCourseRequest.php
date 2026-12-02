@@ -23,12 +23,35 @@ class UpdateCourseRequest extends FormRequest
                 'max:20',
                 Rule::unique('courses', 'code')->ignore($course),
             ],
-            'name'        => ['required', 'string', 'min:3', 'max:120'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'fee'         => ['required', 'integer', 'min:0'],
-            'quota'       => ['required', 'integer', 'between:1,500'],
-            'start_date'  => ['required', 'date'],
-            'status'      => ['required', 'in:draft,open,closed'],
+            'name' => [
+                'required',
+                'string',
+                'min:3',
+                'max:120',
+            ],
+            'description' => [
+                'nullable',
+                'string',
+                'max:2000',
+            ],
+            'fee' => [
+                'required',
+                'integer',
+                'min:0',
+            ],
+            'quota' => [
+                'required',
+                'integer',
+                'between:1,500',
+            ],
+            'start_date' => [
+                'required',
+                'date',
+            ],
+            'status' => [
+                'required',
+                'in:draft,open,closed',
+            ],
         ];
     }
 }

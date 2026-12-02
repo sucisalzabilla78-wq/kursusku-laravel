@@ -1,53 +1,82 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Kursus - ' . $course->title)
+@section('title', 'Detail Kursus - ' . $course->name)
 
 @section('content')
-<div style="margin-bottom: 20px;">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <div>
-            <h1 style="font-size: 24px; color: #263238; margin-bottom: 5px;">Detail Kursus</h1>
-            <p style="color: #78909c; font-size: 14px;">{{ $course->code }} - {{ $course->title }}</p>
-        </div>
-        <div>
-            <a href="{{ url()->previous() }}" class="btn" style="background: #fff; color: #00897b; border: 1px solid #00897b; margin-right: 10px;">Kembali</a>
-            <a href="{{ route('courses.edit', $course->id) }}" class="btn btn-primary">Edit</a>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8">
+            <div class="card card-kursusku">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge" style="background-color: var(--color-warm-beige); color: var(--color-dark-chocolate); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em;">
+                            {{ $course->code }}
+                        </span>
+                        <h1 class="h4 mt-2 mb-0" style="color: var(--color-dark-chocolate); font-weight: 700;">{{ $course->name }}</h1>
+                    </div>
+                    <div>
+                        @if ($course->status === 'open')
+                            <span class="badge rounded-pill px-3 py-2" style="background-color: #E8F3EB; color: #1E5E2A; font-weight: 600;">
+                                Open
+                            </span>
+                        @elseif ($course->status === 'draft')
+                            <span class="badge rounded-pill px-3 py-2" style="background-color: #F1ECE6; color: #64564c; border: 1px solid var(--color-border); font-weight: 600;">
+                                Draft
+                            </span>
+                        @elseif ($course->status === 'closed')
+                            <span class="badge rounded-pill px-3 py-2" style="background-color: #49352B; color: #FFFFFF; font-weight: 600;">
+                                Closed
+                            </span>
+                        @else
+                            <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                {{ ucfirst($course->status) }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted fw-bold small" style="letter-spacing: 0.05em;">Deskripsi Program</h6>
+                        <p class="fs-6 text-secondary mb-0" style="line-height: 1.7;">
+                            {{ $course->description ?: 'Tidak ada deskripsi untuk kursus ini.' }}
+                        </p>
+                    </div>
+
+                    <div class="row g-3 py-3 border-top border-bottom" style="border-color: var(--color-warm-beige) !important;">
+                        <div class="col-sm-4">
+                            <span class="text-muted small d-block mb-1">Biaya Kursus</span>
+                            <span class="fw-bold fs-5" style="color: var(--color-dark-chocolate);">
+                                Rp {{ number_format($course->fee, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="text-muted small d-block mb-1">Kapasitas Kuota</span>
+                            <span class="fw-bold fs-5" style="color: var(--color-dark-chocolate);">
+                                {{ $course->quota }} <small class="text-muted fs-6 fw-normal">peserta</small>
+                            </span>
+                        </div>
+                        <div class="col-sm-4">
+                            <span class="text-muted small d-block mb-1">Tanggal Mulai</span>
+                            <span class="fw-bold fs-5" style="color: var(--color-dark-chocolate);">
+                                {{ $course->start_date?->format('d-m-Y') }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="{{ route('courses.index') }}" class="btn btn-outline-kursusku">
+                            &larr; Kembali ke Daftar
+                        </a>
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('courses.edit', $course) }}" class="btn btn-kursusku-primary">
+                                Edit Kursus
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
-
-<div class="table-card" style="padding: 25px;">
-    <table style="border: none;">
-        <tbody>
-            <tr>
-                <td style="width: 200px; font-weight: 600; padding: 10px 16px;">Kode</td>
-                <td style="padding: 10px 16px;">{{ $course->code }}</td>
-            </tr>
-            <tr>
-                <td style="font-weight: 600; padding: 10px 16px;">Nama</td>
-                <td style="padding: 10px 16px;">{{ $course->title }}</td>
-            </tr>
-            <tr>
-                <td style="font-weight: 600; padding: 10px 16px;">Deskripsi</td>
-                <td style="padding: 10px 16px;">{{ $course->description ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td style="font-weight: 600; padding: 10px 16px;">Biaya</td>
-                <td style="padding: 10px 16px;">Rp {{ number_format($course->price, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td style="font-weight: 600; padding: 10px 16px;">Kuota</td>
-                <td style="padding: 10px 16px;">{{ $course->quota }} peserta</td>
-            </tr>
-            <tr>
-                <td style="font-weight: 600; padding: 10px 16px;">Tanggal Mulai</td>
-                <td style="padding: 10px 16px;">{{ $course->start_date ? $course->start_date->format('d-m-Y') : '-' }}</td>
-            </tr>
-            <tr>
-                <td style="font-weight: 600; padding: 10px 16px;">Status</td>
-                <td style="padding: 10px 16px;">{{ $course->status }}</td>
-            </tr>
-        </tbody>
-    </table>
 </div>
 @endsection

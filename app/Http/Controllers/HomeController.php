@@ -3,99 +3,46 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        return view('welcome');
-    }
+        $siteName = 'KursusKu';
 
-    public function showLoginForm()
-    {
-        return view('auth.login');
-    }
+        $featured = [
+            [
+                'code' => 'WEB-01',
+                'name' => 'Web Development',
+                'description' => 'Mempelajari dasar HTML, CSS, JavaScript hingga pengembangan aplikasi web modern yang interaktif dan responsif.'
+            ],
+            [
+                'code' => 'DSG-02',
+                'name' => 'Desain Grafis',
+                'description' => 'Menguasai prinsip desain visual, tata letak, tipografi, dan komposisi grafis profesional untuk berbagai media.'
+            ],
+            [
+                'code' => 'DMK-03',
+                'name' => 'Digital Marketing',
+                'description' => 'Strategi pemasaran digital, optimasi mesin pencari (SEO), media sosial, dan analisis efektivitas kampanye promosi.'
+            ],
+            [
+                'code' => 'UIX-04',
+                'name' => 'UI/UX Design',
+                'description' => 'Perancangan antarmuka pengguna digital, riset pengguna, pembuatan wireframe, prototyping, dan usability testing.'
+            ],
+            [
+                'code' => 'DAT-05',
+                'name' => 'Data Analysis',
+                'description' => 'Eksplorasi data, pengolahan statistik dasar, visualisasi data, dan penarikan wawasan untuk pengambilan keputusan.'
+            ],
+            [
+                'code' => 'OFF-06',
+                'name' => 'Microsoft Office',
+                'description' => 'Optimalisasi perangkat lunak perkantoran untuk pengolahan dokumen, analisis spreadsheet, dan presentasi kerja.'
+            ],
+        ];
 
-    public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
-        ]);
-
-        $loginField = filter_var($credentials['username'], FILTER_VALIDATE_EMAIL) 
-            ? 'email' 
-            : 'username';
-
-        if (Auth::attempt([
-            $loginField => $credentials['username'],
-            'password' => $credentials['password']
-        ])) {
-            $request->session()->regenerate();
-            $user = Auth::user();
-            $role = ucfirst($user->role);
-            return redirect()->intended('/dashboard')->with('success', "Selamat datang, {$role} {$user->name}!");
-        }
-
-        return back()->withErrors(['username' => 'Username atau password salah.'])->withInput($request->only('username'));
-    }
-
-    public function logout(Request $request)
-    {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-        return redirect('/')->with('success', 'Anda telah logout.');
-    }
-
-    public function dashboard()
-    {
-        $user = Auth::user();
-        return view('dashboard', compact('user'));
-    }
-
-    // ===== AKUN STAFF =====
-    
-    public function staff()
-    {
-        $user = auth()->user();
-        $staffs = User::where('role', '!=', 'mahasiswa')->latest()->get();
-        return view('staff.index', compact('user', 'staffs'));
-    }
-
-    public function storeStaff(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'username' => 'required|string|unique:users,username',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:6',
-            'role' => 'required|in:admin,dosen',
-        ]);
-
-        User::create([
-            'name' => $request->name,
-            'username' => $request->username,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => $request->role,
-        ]);
-
-        return back()->with('success', 'Staff berhasil ditambahkan!');
-    }
-
-    public function deleteStaff($id)
-    {
-        $staff = User::findOrFail($id);
-        
-        if ($staff->id === auth()->id()) {
-            return back()->with('error', 'Tidak bisa menghapus akun sendiri!');
-        }
-        
-        $staff->delete();
-        return back()->with('success', 'Staff berhasil dihapus!');
+        return view('home', compact('siteName', 'featured'));
     }
 }

@@ -2,52 +2,49 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
+use App\Models\User;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Hapus data lama agar tidak duplikat (opsional)
-        // DB::table('users')->truncate();
+        User::create([
+            'name' => 'Admin Kursus',
+            'email' => 'admin@gmail.com',
+            'password' => '123456',
+            'role' => 'admin',
+            'phone' => '081234567890',
+            'jabatan' => 'Administrator Sistem',
+            'alamat' => 'Jl. Merdeka No. 1, Jakarta',
+            'bio' => 'CEO',
+            'status' => 'aktif',
+        ]);
 
-        // Admin
-        User::updateOrCreate(
-            ['username' => 'admin'],
-            [
-                'name' => 'Administrator',
-                'email' => 'admin@kursusku.com',
-                'password' => Hash::make('admin123'),
-                'role' => 'admin',
-            ]
-        );
+        User::create([
+            'name' => 'Siti Aminah',
+            'email' => 'putri@gmail.com',
+            'password' => '123456',
+            'role' => 'admin',
+            'phone' => '081298765432',
+            'jabatan' => 'Co-Founder',
+            'alamat' => 'Jl. Sudirman No. 5, Bandung',
+            'bio' => 'Co-Founder KursusKu',
+            'status' => 'aktif',
+        ]);
 
-        // Dosen
-        User::updateOrCreate(
-            ['username' => 'dosen'],
-            [
-                'name' => 'Dosen Contoh',
-                'email' => 'dosen@kursusku.com',
-                'password' => Hash::make('dosen123'),
-                'role' => 'dosen',
-            ]
-        );
+        User::create([
+            'name' => 'Andi Pratama',
+            'email' => 'operator@gmail.com',
+            'password' => '123456',
+            'role' => 'operator',
+            'phone' => '081233334444',
+            'jabatan' => 'Staff Operasional',
+            'alamat' => 'Jl. Diponegoro No. 10, Surabaya',
+            'bio' => 'Mengelola pendaftaran peserta',
+            'status' => 'aktif',
+        ]);
 
-        // Mahasiswa
-        User::updateOrCreate(
-            ['username' => 'mahasiswa'],
-            [
-                'name' => 'Mahasiswa Contoh',
-                'email' => 'mahasiswa@kursusku.com',
-                'password' => Hash::make('mhs123'),
-                'role' => 'mahasiswa',
-            ]
-        );
+        echo "✅ Seeder berhasil!\n";
     }
 }

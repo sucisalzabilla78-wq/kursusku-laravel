@@ -9,74 +9,78 @@ class CourseController extends Controller
 {
     public function index(Request $request)
     {
-        $search = trim((string) $request->query('q'));
-        $status = trim((string) $request->query('status'));
-        $allowedStatuses = ['open', 'closed', 'draft'];
+        $query = Course::query();
 
-        $courses = Course::query()
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('code', 'like', "%{$search}%")
-                      ->orWhere('title', 'like', "%{$search}%");
-                });
-            })
-            ->when(in_array($status, $allowedStatuses, true), function ($query) use ($status) {
-                $query->where('status', $status);
-            })
-            ->orderBy('title')
-            ->paginate(10)
-            ->withQueryString();
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('kode', 'like', "%{$search}%")
+                  ->orWhere('nama', 'like', "%{$search}%");
+            });
+        }
 
-        return view('courses.index', compact('courses', 'search', 'status'));
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        $courses = $query->orderBy('id')->get();
+        $totalKursus = Course::count();
+        $kursusOpen = Course::where('status', 'open')->count();
+
+        return view('course.index', compact('courses', 'totalKursus', 'kursusOpen'));
     }
 
     public function create()
     {
-        return view('courses.create');
+        return view('course.create');
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'code' => 'required|unique:courses,code',
-            'title' => 'required',
-            'price' => 'required|numeric',
-            'status' => 'required|in:open,closed,draft',
+        $validated = $request->validate([
+            'kode' => 'required|string|max:50|unique:courses,kode',
+            'nama' => 'required|string|max:150',
+            'biaya' => 'required|numeric|min:0',
+            'kuota' => 'required|integer|min:1',
+            'tanggal_mulai' => 'required|date',
+            'status' => 'required|in:open,closed',
         ]);
 
-        Course::create($request->all());
+        Course::create($validated);
 
-        return redirect()->route('courses.index')->with('success', 'Kursus berhasil ditambahkan.');
+        return redirect()->route('course.index')->with('success', 'Data kursus berhasil ditambahkan.');
     }
 
     public function show(Course $course)
     {
-        return view('courses.show', compact('course'));
+        return view('course.show', compact('course'));
     }
 
     public function edit(Course $course)
     {
-        return view('courses.edit', compact('course'));
+        return view('course.edit', compact('course'));
     }
 
     public function update(Request $request, Course $course)
     {
-        $request->validate([
-            'code' => 'required|unique:courses,code,' . $course->id,
-            'title' => 'required',
-            'price' => 'required|numeric',
-            'status' => 'required|in:open,closed,draft',
+        $validated = $request->validate([
+            'kode' => 'required|string|max:50|unique:courses,kode,' . $course->id,
+            'nama' => 'required|string|max:150',
+            'biaya' => 'required|numeric|min:0',
+            'kuota' => 'required|integer|min:1',
+            'tanggal_mulai' => 'required|date',
+            'status' => 'required|in:open,closed',
         ]);
 
-        $course->update($request->all());
+        $course->update($validated);
 
-        return redirect()->route('courses.index')->with('success', 'Kursus berhasil diupdate.');
+        return redirect()->route('course.index')->with('success', 'Data kursus berhasil diperbarui.');
     }
 
     public function destroy(Course $course)
     {
         $course->delete();
 
-        return redirect()->route('courses.index')->with('success', 'Kursus berhasil dihapus.');
+        return redirect()->route('course.index')->with('success', 'Data kursus berhasil dihapus.');
     }
 }

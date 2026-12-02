@@ -10,63 +10,28 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'name',
-        'username',
         'email',
         'password',
         'role',
+        'phone',
+        'jabatan',
+        'alamat',
+        'bio',
+        'status',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
-    }
-
-    /**
-     * Cek apakah user adalah admin
-     */
-    public function isAdmin(): bool
-    {
-        return $this->role === 'admin';
-    }
-
-    /**
-     * Cek apakah user adalah dosen
-     */
-    public function isDosen(): bool
-    {
-        return $this->role === 'dosen';
-    }
-
-    /**
-     * Cek apakah user adalah mahasiswa
-     */
-    public function isMahasiswa(): bool
-    {
-        return $this->role === 'mahasiswa';
     }
 }
